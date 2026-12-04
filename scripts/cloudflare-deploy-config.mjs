@@ -28,6 +28,8 @@ const deployEnvSchema = z.object({
   // Optional Wrangler preview bucket; falls back to DEPLOY_R2_BUCKET_NAME when R2 is enabled
   DEPLOY_R2_PREVIEW_BUCKET_NAME: optionalName,
   DEPLOY_ANALYTICS_DATASET: defaultName,
+  // Set to "true" to drop the Workers AI binding from the generated deploy config
+  DEPLOY_DISABLE_AI: optionalName,
 })
 
 async function loadEnv() {
@@ -86,5 +88,8 @@ if (env.DEPLOY_R2_BUCKET_NAME) {
 else {
   config.r2_buckets = config.r2_buckets.filter(({ binding }) => binding !== 'R2')
 }
+
+if (env.DEPLOY_DISABLE_AI === 'true')
+  delete config.ai
 
 await writeFile(outputPath, `${JSON.stringify(config, null, 2)}\n`, 'utf8')
